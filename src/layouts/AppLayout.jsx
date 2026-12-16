@@ -23,8 +23,11 @@ import {
   ShieldCheck,
   ChevronRight,
   Languages,
+  RotateCcw,
+  Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { calcAvailableStock } from '../utils/calculations';
 import { computeBuyerLedgers, computeSupplierLedgers } from '../services/ledgerService';
 import {
@@ -160,13 +163,15 @@ const MODULES = [
 ];
 
 export default function AppLayout() {
-  const { db, updateTraderProfile, lang, toggleLang, t } = useApp();
+  const { db, updateTraderProfile, resetDemoData, clearToEmptyWorkspace, lang, toggleLang, t } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showNotifs, setShowNotifs] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [confirmLoadDummy, setConfirmLoadDummy] = useState(false);
+  const [confirmRemoveDummy, setConfirmRemoveDummy] = useState(false);
   const [globalQuery, setGlobalQuery] = useState('');
   const [railSearch, setRailSearch] = useState('');
 
@@ -603,8 +608,8 @@ export default function AppLayout() {
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#042428] text-xs font-bold text-[#f59e0b]">
                   {displayUserInitials}
                 </div>
-                <div className="hidden text-left sm:block">
-                  <p className="text-xs font-bold text-slate-800">{displayUserName}</p>
+                <div className="text-left">
+                  <p className="hidden sm:block text-xs font-bold text-slate-800">{displayUserName}</p>
                   <p className="text-[10px] font-semibold text-emerald-700">
                     {activeRole} ({visibleModules.length}/{MODULES.length})
                   </p>
@@ -693,11 +698,60 @@ export default function AppLayout() {
                       </button>
                     </div>
                   )}
+                  <div className="border-t border-slate-100 px-2 pt-2 pb-1">
+                    <p className="mb-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Demo Data</p>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowProfile(false);
+                          setConfirmLoadDummy(true);
+                        }}
+                        className="inline-flex items-center justify-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 transition"
+                      >
+                        <RotateCcw className="h-3 w-3" /> Add Dummy
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowProfile(false);
+                          setConfirmRemoveDummy(true);
+                        }}
+                        className="inline-flex items-center justify-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 transition"
+                      >
+                        <Trash2 className="h-3 w-3" /> Remove Dummy
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
           </div>
         </header>
+
+        <ConfirmDialog
+          open={confirmLoadDummy}
+          onClose={() => setConfirmLoadDummy(false)}
+          title="Load Dummy Data"
+          message="This will load the full Tamil Nadu coconut trader sample dataset into LocalStorage."
+          confirmText="Add Dummy Data"
+          tone="amber"
+          onConfirm={() => {
+            resetDemoData();
+            toast.success('Dummy sample data loaded!');
+          }}
+        />
+        <ConfirmDialog
+          open={confirmRemoveDummy}
+          onClose={() => setConfirmRemoveDummy(false)}
+          title="Remove Dummy Data"
+          message="This will clear all saved records and leave an empty workspace to add real data."
+          confirmText="Remove Dummy Data"
+          onConfirm={() => {
+            clearToEmptyWorkspace();
+            toast.success('All dummy data removed.');
+          }}
+        />
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           <Outlet />
