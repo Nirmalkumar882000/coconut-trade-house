@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fafaf9"/>
+      <stop offset="100%" stop-color="#e7e5e4"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="260" fill="url(#bg)"/>
+  <ellipse cx="200" cy="212" rx="135" ry="15" fill="#44403c" opacity="0.14"/>
+  <!-- Husk Stack -->
+  <path d="M90 175 Q140 115 200 135 Q215 175 180 198 Q120 205 90 175 Z" fill="#92400e"/>
+  <path d="M180 175 Q235 110 305 140 Q315 182 275 202 Q215 205 180 175 Z" fill="#b45309"/>
+  <path d="M135 135 Q195 72 260 105 Q272 150 230 172 Q168 178 135 135 Z" fill="#a16207"/>
+  <!-- Coir fibre strands -->
+  <path d="M145 128 Q195 100 245 120" stroke="#78350f" stroke-width="2" fill="none" opacity="0.6"/>
+  <path d="M155 145 Q205 125 248 140" stroke="#78350f" stroke-width="2" fill="none" opacity="0.6"/>
+  <path d="M105 172 Q145 150 185 168" stroke="#78350f" stroke-width="2" fill="none" opacity="0.6"/>
+  <path d="M200 172 Q245 148 290 165" stroke="#78350f" stroke-width="2" fill="none" opacity="0.6"/>
+</svg>

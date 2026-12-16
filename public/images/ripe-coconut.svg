@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ecfdf5"/>
+      <stop offset="100%" stop-color="#d1fae5"/>
+    </linearGradient>
+    <radialGradient id="nut1" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#9a5b32"/>
+      <stop offset="60%" stop-color="#6b3a1e"/>
+      <stop offset="100%" stop-color="#43220f"/>
+    </radialGradient>
+    <radialGradient id="nut2" cx="40%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#8b4f29"/>
+      <stop offset="65%" stop-color="#5a2f16"/>
+      <stop offset="100%" stop-color="#381b0b"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="260" fill="url(#bg)"/>
+  <ellipse cx="200" cy="212" rx="125" ry="18" fill="#064e3b" opacity="0.14"/>
+  <!-- Back Coconut -->
+  <ellipse cx="248" cy="128" rx="64" ry="70" fill="url(#nut2)"/>
+  <path d="M210 85 Q248 110 278 165" stroke="#3b1d0c" stroke-width="2" fill="none" opacity="0.5"/>
+  <path d="M235 66 Q262 115 245 190" stroke="#3b1d0c" stroke-width="2" fill="none" opacity="0.45"/>
+  <!-- Front Coconut -->
+  <ellipse cx="155" cy="140" rx="68" ry="72" fill="url(#nut1)"/>
+  <path d="M115 95 Q155 125 188 182" stroke="#3b1d0c" stroke-width="2.2" fill="none" opacity="0.55"/>
+  <path d="M150 72 Q178 128 162 206" stroke="#3b1d0c" stroke-width="2" fill="none" opacity="0.45"/>
+  <!-- Three eyes -->
+  <circle cx="132" cy="96" r="5" fill="#2b1407"/>
+  <circle cx="148" cy="90" r="4.5" fill="#2b1407"/>
+  <circle cx="143" cy="105" r="4.5" fill="#2b1407"/>
+  <!-- Half Coconut showing white meat -->
+  <ellipse cx="235" cy="172" rx="52" ry="38" fill="#5a2f16"/>
+  <ellipse cx="235" cy="168" rx="45" ry="31" fill="#ffffff"/>
+  <ellipse cx="235" cy="168" rx="33" ry="21" fill="#f1f5f9"/>
+  <!-- Leaf accent -->
+  <path d="M40 210 Q95 165 130 210 Q85 215 40 210 Z" fill="#15803d" opacity="0.85"/>
+</svg>
