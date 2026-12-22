@@ -23,12 +23,13 @@ export default function CatalogueAndOffersPage({ initialTab = 'catalogue' }) {
 
   const togglePublish = (item) => {
     const avail = getAvailableByProduct(item.coconutType, item.grade);
-    if (!item.published && avail <= 0) {
-      toast.error('Only items with available stock (> 0) can be published to the Buyer Portal (F20).');
-      return;
+    const nextPublished = !item.published;
+    editItem(STORAGE_KEYS.CATALOGUE, item.id, { published: nextPublished });
+    if (nextPublished && avail <= 0) {
+      toast.info(`${item.name} published as Out of Stock (Buyers can click Notify Me).`);
+    } else {
+      toast.success(`${item.name} ${nextPublished ? 'published to Buyer Portal' : 'unpublished'}.`);
     }
-    editItem(STORAGE_KEYS.CATALOGUE, item.id, { published: !item.published });
-    toast.success(`${item.name} ${!item.published ? 'published' : 'unpublished'}.`);
   };
 
   const openAddProduct = () => {
@@ -40,7 +41,8 @@ export default function CatalogueAndOffersPage({ initialTab = 'catalogue' }) {
       unit: 'KG',
       gstPercent: 0,
       sellingPrice: 42,
-      published: false,
+      openingStock: 0,
+      published: true,
       description: '',
     });
   };
@@ -55,13 +57,39 @@ export default function CatalogueAndOffersPage({ initialTab = 'catalogue' }) {
       unit: editProd.unit,
       sellingPrice: Number(editProd.sellingPrice || 0),
       gstPercent: Number(editProd.gstPercent || 0),
+      published: Boolean(editProd.published),
       description: editProd.description,
       imageUrl: editProd.imageUrl || '',
     };
     if (isNewProd) {
       const id = generateSequentialCode('CAT', db.catalogue);
-      createItem(STORAGE_KEYS.CATALOGUE, { ...payload, id, published: false, imageBg: 'bg-emerald-100' });
-      toast.success(`Product ${id} added to catalogue.`);
+      createItem(STORAGE_KEYS.CATALOGUE, { ...payload, id, imageBg: 'bg-emerald-100' });
+      const openingQty = Number(editProd.openingStock || 0);
+      if (openingQty > 0) {
+        const stkId = generateSequentialCode('STK', db.inventory);
+        createItem(STORAGE_KEYS.INVENTORY, {
+          id: stkId,
+          item: payload.coconutType,
+          grade: payload.grade,
+          unit: payload.unit,
+          receivedQty: openingQty,
+          weightKg: payload.unit === 'KG' ? openingQty : 0,
+          reservedQty: 0,
+          soldQty: 0,
+          adjustedQty: 0,
+          purchaseDate: new Date().toISOString().split('T')[0],
+          farmerId: null,
+          purchaseBillId: 'CATALOGUE',
+          purchaseCost: Math.round(openingQty * payload.sellingPrice * 0.8),
+          transportCharge: 0,
+          labourCharge: 0,
+          makamai: 0,
+          otherCharges: 0,
+          totalCost: Math.round(openingQty * payload.sellingPrice * 0.8),
+          status: 'Published',
+        });
+      }
+      toast.success(`Product ${id} added to catalogue & synced to Buyer Portal.`);
     } else {
       editItem(STORAGE_KEYS.CATALOGUE, editProd.id, payload);
       toast.success('Catalogue product updated.');
@@ -317,7 +345,7 @@ export default function CatalogueAndOffersPage({ initialTab = 'catalogue' }) {
                 </div>
               </div>
             )}
-            <div className="grid grid-cols-2 gap-3">
+            <div className={`grid gap-3 ${isNewProd ? 'grid-cols-3' : 'grid-cols-2'}`}>
               <div>
                 <label className="mb-1 block text-xs font-medium text-[#64748B]">Selling Price (₹)</label>
                 <input type="number" step="0.5" value={editProd.sellingPrice} onChange={(e) => setEditProd({ ...editProd, sellingPrice: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
@@ -326,6 +354,12 @@ export default function CatalogueAndOffersPage({ initialTab = 'catalogue' }) {
                 <label className="mb-1 block text-xs font-medium text-[#64748B]">GST %</label>
                 <input type="number" value={editProd.gstPercent} onChange={(e) => setEditProd({ ...editProd, gstPercent: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
               </div>
+              {isNewProd && (
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[#64748B]">Opening Stock</label>
+                  <input type="number" min="0" value={editProd.openingStock ?? 0} onChange={(e) => setEditProd({ ...editProd, openingStock: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                </div>
+              )}
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-[#64748B]">Description</label>
@@ -349,6 +383,15 @@ export default function CatalogueAndOffersPage({ initialTab = 'catalogue' }) {
                 />
               </div>
             </div>
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(editProd.published)}
+                  onChange={(e) => setEditProd({ ...editProd, published: e.target.checked })}
+                  className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-500"
+                />
+                Publish to Buyer Portal Storefront
+              </label>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setEditProd(null)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm">Cancel</button>
               <button type="submit" className="rounded-lg bg-[#176B45] px-4 py-2 text-sm font-semibold text-white">Save</button>

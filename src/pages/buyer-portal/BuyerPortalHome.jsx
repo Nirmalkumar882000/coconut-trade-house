@@ -143,7 +143,7 @@ export default function BuyerPortalHome() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {allProducts.slice(0, 6).map((p) => {
+            {allProducts.map((p) => {
               const avail = getAvailableByProduct(p.coconutType, p.grade);
               const isOut = avail <= 0;
               const isRequested = db.orders.some(

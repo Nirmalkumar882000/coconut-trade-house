@@ -247,6 +247,7 @@ export default function BuyerPortalAndOrdersPage({ initialTab = 'portal' }) {
     const stockId = generateSequentialCode('STK', db.inventory);
     createItem(STORAGE_KEYS.INVENTORY, {
       id: stockId,
+      item: item.coconutType,
       category: item.coconutType,
       grade: item.grade,
       quantity: addQty,
@@ -276,6 +277,7 @@ export default function BuyerPortalAndOrdersPage({ initialTab = 'portal' }) {
       stockId,
       category: item.coconutType,
       grade: item.grade,
+      qty: addQty,
       quantity: addQty,
       unit: item.unit || 'KG',
       reference: restockOrder.id,

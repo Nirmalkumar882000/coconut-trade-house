@@ -51,7 +51,13 @@ export default function BuyerLayout() {
   const [wishlist, setWishlist] = useState(() => safeGet(BUYER_WISHLIST_KEY, []));
 
   useEffect(() => {
-    if (!activeBuyerId && db.buyers[0]?.id) setActiveBuyerId(db.buyers[0].id);
+    if (db.buyers.length === 0) {
+      if (activeBuyerId) setActiveBuyerId('');
+      return;
+    }
+    if (!activeBuyerId || !db.buyers.some((b) => b.id === activeBuyerId)) {
+      setActiveBuyerId(db.buyers[0].id);
+    }
   }, [db.buyers, activeBuyerId]);
 
   useEffect(() => {

@@ -37,7 +37,7 @@ export function AppProvider({ children }) {
 
   const [db, setDb] = useState(() => {
     if (!isInitialized()) {
-      initializeDatabase(createEmptyInitialData());
+      initializeDatabase(createSeedData());
     }
     expireOldReservations();
     return loadAllFromStorage();
@@ -77,6 +77,20 @@ export function AppProvider({ children }) {
     expireOldReservations();
     setDb(loadAllFromStorage());
   }, [tick]);
+
+  useEffect(() => {
+    const handleSync = (e) => {
+      if (!e || !e.key || e.key.startsWith('vela_')) {
+        refresh();
+      }
+    };
+    window.addEventListener('storage', handleSync);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.removeEventListener('storage', handleSync);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [refresh]);
 
   const updateTraderProfile = (patch) => {
     const updated = { ...db.traderProfile, ...patch };

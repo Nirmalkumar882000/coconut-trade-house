@@ -173,18 +173,18 @@ export default function BuyersPage({ embedded = false }) {
       />
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? `Edit Buyer (${editing.id})` : 'Register Buyer'}>
-        <form onSubmit={handleSave} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <form onSubmit={handleSave} autoComplete="off" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-medium text-[#64748B]">Business Name *</label>
-            <input required value={form.businessName} onChange={(e) => setForm({ ...form, businessName: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <input name="buyer_business_name" autoComplete="off" required value={form.businessName} onChange={(e) => setForm({ ...form, businessName: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-[#64748B]">Contact Name *</label>
-            <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <input name="buyer_contact_person" autoComplete="off" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-[#64748B]">Buyer Type</label>
-            <select value={form.buyerType} onChange={(e) => setForm({ ...form, buyerType: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+            <select name="buyer_type" value={form.buyerType} onChange={(e) => setForm({ ...form, buyerType: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
               <option>Market</option>
               <option>Factory</option>
               <option>Wholesale</option>
@@ -192,23 +192,23 @@ export default function BuyersPage({ embedded = false }) {
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-[#64748B]">Mobile *</label>
-            <input required value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <input name="buyer_mobile" autoComplete="off" required value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-[#64748B]">Email</label>
-            <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <input name="buyer_email" autoComplete="off" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-[#64748B]">DigiPin</label>
-            <input value={form.digiPin} onChange={(e) => setForm({ ...form, digiPin: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <input name="buyer_digipin" autoComplete="off" value={form.digiPin} onChange={(e) => setForm({ ...form, digiPin: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
           </div>
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-medium text-[#64748B]">Address</label>
-            <input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <input name="buyer_address" autoComplete="off" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-[#64748B]">GST Number</label>
-            <input value={form.gstNumber} onChange={(e) => setForm({ ...form, gstNumber: e.target.value.toUpperCase() })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+            <input name="buyer_gstin" autoComplete="off" value={form.gstNumber} onChange={(e) => setForm({ ...form, gstNumber: e.target.value.toUpperCase() })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-[#64748B]">Distance from Trader (KM)</label>

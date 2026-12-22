@@ -1,69 +1,24 @@
 import { STORAGE_KEYS } from '../services/storageService';
+import { createSeedData } from './seedData';
 
 /**
- * Clean default configuration (no pre-populated dummy transactional records).
- * Users start with a clean workspace and can add real records manually,
- * or optionally load sample data from Settings -> Data & Backup.
+ * Clean workspace baseline: clears dummy transactional records
+ * (requests, bills, inventory lots, orders, invoices, payments, expenses)
+ * while retaining default Master & Setup data (Trader Profile, Farm Owners,
+ * Farms, Buyers, Workers, Vehicles, Employees, Catalogue, and Settings).
  */
 export function createEmptyInitialData() {
+  const seed = createSeedData();
   return {
-    [STORAGE_KEYS.TRADER_PROFILE]: {
-      id: 'TRD-0001',
-      businessName: 'Velaan Bay Coconut Traders',
-      contactPerson: 'Trader Admin',
-      proprietorPartners: '',
-      mobile: '',
-      email: '',
-      upiId: 'velaanbay@okaxis',
-      address: '',
-      digiPin: '',
-      gstRegistered: false,
-      gstNumber: '',
-      panNumber: '',
-      logoText: 'VB',
-      storefrontActive: true,
-      activeRole: 'Owner',
-    },
-    [STORAGE_KEYS.SETTINGS]: {
-      coconutGrades: [
-        { id: 'GR-A', name: 'Grade A', description: 'Large mature nuts (>550g)', defaultPurchaseRatePerKg: 34, defaultSellingRatePerKg: 42 },
-        { id: 'GR-B', name: 'Grade B', description: 'Medium mature nuts (400-550g)', defaultPurchaseRatePerKg: 30, defaultSellingRatePerKg: 37 },
-        { id: 'GR-C', name: 'Grade C', description: 'Small / sorting nuts (<400g)', defaultPurchaseRatePerKg: 24, defaultSellingRatePerKg: 30 },
-        { id: 'GR-OT', name: 'Other Grade', description: 'Cracked / odd size nuts', defaultPurchaseRatePerKg: 18, defaultSellingRatePerKg: 23 },
-      ],
-      kopparaiDefaultRatePerKg: 98,
-      tenderDefaultRatePerNut: 26,
-      huskDefaultRatePerUnit: 2.5,
-      chargeConfig: {
-        transport: { label: 'Transport Charge', defaultAmount: 1200, deductFromFarmOwner: false, isDemo: true },
-        pluckingLabour: { label: 'Plucking Labour (CCP)', defaultPerTree: 45, deductFromFarmOwner: true, isDemo: true },
-        huskRemovalLabour: { label: 'Husk Removal Labour (CCH)', defaultPer1000Nuts: 850, deductFromFarmOwner: true, isDemo: true },
-        makamai: { label: 'Makamai (Market Cess %)', defaultPercent: 1.5, deductFromFarmOwner: true, isDemo: true },
-        otherCharges: { label: 'Other / Loading Charges', defaultAmount: 300, deductFromFarmOwner: false, isDemo: true },
-      },
-      reservationExpiryHours: 24,
-      defaultCreditLimit: 150000,
-      defaultCreditDays: 15,
-      defaultGstPercent: 0,
-      deliverySlabs: [
-        { id: 'SLAB-1', name: 'Local Zone (0-25 km, up to 500 kg) [Demo]', minWeightKg: 0, maxWeightKg: 500, minDistanceKm: 0, maxDistanceKm: 25, baseCharge: 450, perExtraKg: 0 },
-        { id: 'SLAB-2', name: 'District Zone (0-60 km, 501-2000 kg) [Demo]', minWeightKg: 501, maxWeightKg: 2000, minDistanceKm: 0, maxDistanceKm: 60, baseCharge: 950, perExtraKg: 0.4 },
-        { id: 'SLAB-3', name: 'Regional Zone (26-120 km, up to 1000 kg) [Demo]', minWeightKg: 0, maxWeightKg: 1000, minDistanceKm: 26, maxDistanceKm: 120, baseCharge: 1350, perExtraKg: 0.6 },
-        { id: 'SLAB-4', name: 'Bulk Regional (61-250 km, 1001-5000 kg) [Demo]', minWeightKg: 1001, maxWeightKg: 5000, minDistanceKm: 61, maxDistanceKm: 250, baseCharge: 2400, perExtraKg: 0.5 },
-      ],
-      userRoles: [
-        { id: 'ROLE-1', name: 'Owner', permissions: ['all', 'approve_payments', 'approve_salary', 'edit_settings', 'override_price'] },
-        { id: 'ROLE-2', name: 'Field Supervisor', permissions: ['harvest', 'pluckers', 'husk_removal', 'collection', 'attendance'] },
-        { id: 'ROLE-3', name: 'Accounts', permissions: ['bills', 'invoices', 'payments', 'ledgers', 'expenses', 'reports'] },
-        { id: 'ROLE-4', name: 'Driver', permissions: ['collection', 'deliveries'] },
-      ],
-    },
-    [STORAGE_KEYS.FARM_OWNERS]: [],
-    [STORAGE_KEYS.FARMS]: [],
-    [STORAGE_KEYS.BUYERS]: [],
-    [STORAGE_KEYS.WORKERS]: [],
-    [STORAGE_KEYS.VEHICLES]: [],
-    [STORAGE_KEYS.EMPLOYEES]: [],
+    [STORAGE_KEYS.TRADER_PROFILE]: seed[STORAGE_KEYS.TRADER_PROFILE],
+    [STORAGE_KEYS.SETTINGS]: seed[STORAGE_KEYS.SETTINGS],
+    [STORAGE_KEYS.FARM_OWNERS]: seed[STORAGE_KEYS.FARM_OWNERS],
+    [STORAGE_KEYS.FARMS]: seed[STORAGE_KEYS.FARMS],
+    [STORAGE_KEYS.BUYERS]: seed[STORAGE_KEYS.BUYERS],
+    [STORAGE_KEYS.WORKERS]: seed[STORAGE_KEYS.WORKERS],
+    [STORAGE_KEYS.VEHICLES]: seed[STORAGE_KEYS.VEHICLES],
+    [STORAGE_KEYS.EMPLOYEES]: seed[STORAGE_KEYS.EMPLOYEES],
+    [STORAGE_KEYS.CATALOGUE]: seed[STORAGE_KEYS.CATALOGUE],
     [STORAGE_KEYS.HARVEST_REQUESTS]: [],
     [STORAGE_KEYS.HARVEST_PLANS]: [],
     [STORAGE_KEYS.COLLECTIONS]: [],
@@ -71,7 +26,6 @@ export function createEmptyInitialData() {
     [STORAGE_KEYS.INVENTORY]: [],
     [STORAGE_KEYS.STOCK_MOVEMENTS]: [],
     [STORAGE_KEYS.RESERVATIONS]: [],
-    [STORAGE_KEYS.CATALOGUE]: [],
     [STORAGE_KEYS.ORDERS]: [],
     [STORAGE_KEYS.SALES_INVOICES]: [],
     [STORAGE_KEYS.DELIVERIES]: [],

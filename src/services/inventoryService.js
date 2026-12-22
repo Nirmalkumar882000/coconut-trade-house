@@ -32,10 +32,16 @@ export function expireOldReservations() {
   return changed;
 }
 
+function matchesStockItem(s, itemType, grade) {
+  const sItem = (s.item || s.category || '').trim().toLowerCase();
+  const sGrade = (s.grade || '').trim().toLowerCase();
+  return sItem === (itemType || '').trim().toLowerCase() && sGrade === (grade || '').trim().toLowerCase();
+}
+
 export function getAvailableByProduct(itemType, grade) {
   const inventory = getCollection(STORAGE_KEYS.INVENTORY);
   return inventory
-    .filter((s) => s.item === itemType && s.grade === grade)
+    .filter((s) => matchesStockItem(s, itemType, grade))
     .reduce((sum, s) => sum + calcAvailableStock(s), 0);
 }
 
@@ -54,7 +60,7 @@ export function reserveStockForOrder({ orderId, buyerId, items, expiryHours = 24
     let needed = Number(line.quantity || 0);
     const matching = inventory.filter(
       (s) =>
-        (line.stockId ? s.id === line.stockId : s.item === line.coconutType && s.grade === line.grade) &&
+        (line.stockId ? s.id === line.stockId : matchesStockItem(s, line.coconutType, line.grade)) &&
         calcAvailableStock(s) > 0
     );
     const totalAvail = matching.reduce((sum, s) => sum + calcAvailableStock(s), 0);
@@ -71,7 +77,7 @@ export function reserveStockForOrder({ orderId, buyerId, items, expiryHours = 24
     let remaining = Number(line.quantity || 0);
     const matching = inventory.filter(
       (s) =>
-        (line.stockId ? s.id === line.stockId : s.item === line.coconutType && s.grade === line.grade) &&
+        (line.stockId ? s.id === line.stockId : matchesStockItem(s, line.coconutType, line.grade)) &&
         calcAvailableStock(s) > 0
     );
 

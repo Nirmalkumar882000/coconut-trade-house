@@ -153,11 +153,41 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
       transportCharge: Number(ripeForm.transportCharge || 0),
     });
 
-    // Auto-receive into Inventory (F18)
+    // Auto-receive into Inventory (F18) & sync to Buyer Portal Catalogue
+    const createdStocks = [...db.inventory];
+    const createdCatalogue = [...db.catalogue];
+    const ensureCat = (itemType, grade, unit, rate) => {
+      const existing = createdCatalogue.find(
+        (c) =>
+          (c.coconutType || '').trim().toLowerCase() === itemType.toLowerCase() &&
+          (c.grade || '').trim().toLowerCase() === grade.toLowerCase()
+      );
+      if (existing) {
+        if (!existing.published) editItem(STORAGE_KEYS.CATALOGUE, existing.id, { published: true });
+        return;
+      }
+      const catId = generateSequentialCode('CAT', createdCatalogue);
+      const newCat = {
+        id: catId,
+        name: `${itemType} - ${grade}`,
+        coconutType: itemType,
+        grade,
+        unit,
+        sellingPrice: Math.round(Number(rate || 35) * 1.15),
+        gstPercent: 0,
+        published: true,
+        description: `Fresh ${itemType} (${grade}) from procurement`,
+        imageBg: 'bg-emerald-100',
+      };
+      createdCatalogue.push(newCat);
+      createItem(STORAGE_KEYS.CATALOGUE, newCat);
+    };
+
     totals.gradeLines.forEach((gl) => {
       if (gl.weightKg > 0) {
-        createItem(STORAGE_KEYS.INVENTORY, {
-          id: generateSequentialCode('STK', db.inventory),
+        const stkId = generateSequentialCode('STK', createdStocks);
+        const stk = {
+          id: stkId,
           item: 'Ripe Coconut',
           grade: gl.grade,
           unit: 'KG',
@@ -175,13 +205,17 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
           makamai: 0,
           otherCharges: 0,
           totalCost: gl.amount,
-          status: 'In Inventory',
-        });
+          status: 'Published',
+        };
+        createdStocks.push(stk);
+        createItem(STORAGE_KEYS.INVENTORY, stk);
+        ensureCat('Ripe Coconut', gl.grade, 'KG', gl.pricePerKg);
       }
     });
     if (ripeForm.hasKopparai && Number(ripeForm.kopparaiWeight) > 0) {
-      createItem(STORAGE_KEYS.INVENTORY, {
-        id: generateSequentialCode('STK', db.inventory),
+      const stkId = generateSequentialCode('STK', createdStocks);
+      const stk = {
+        id: stkId,
         item: 'Kopparai',
         grade: 'Kopparai',
         unit: 'KG',
@@ -199,12 +233,16 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
         makamai: 0,
         otherCharges: 0,
         totalCost: totals.kopparaiAmount,
-        status: 'In Inventory',
-      });
+        status: 'Published',
+      };
+      createdStocks.push(stk);
+      createItem(STORAGE_KEYS.INVENTORY, stk);
+      ensureCat('Kopparai', 'Kopparai', 'KG', ripeForm.kopparaiPricePerKg);
     }
     if (ripeForm.huskCollected && Number(ripeForm.huskQty) > 0) {
-      createItem(STORAGE_KEYS.INVENTORY, {
-        id: generateSequentialCode('STK', db.inventory),
+      const stkId = generateSequentialCode('STK', createdStocks);
+      const stk = {
+        id: stkId,
         item: 'Husk',
         grade: 'Standard',
         unit: 'Number',
@@ -222,8 +260,11 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
         makamai: 0,
         otherCharges: 0,
         totalCost: 0,
-        status: 'In Inventory',
-      });
+        status: 'Published',
+      };
+      createdStocks.push(stk);
+      createItem(STORAGE_KEYS.INVENTORY, stk);
+      ensureCat('Husk', 'Standard', 'Number', 3.5);
     }
 
     editItem(STORAGE_KEYS.HARVEST_REQUESTS, req.id, { status: 'Billed' });
@@ -288,13 +329,13 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
       const makamaiAmt = Math.round((grossAmount * Number(cfg.makamai?.defaultPercent || 1.5)) / 100);
       const charges = {
         transportCharge: Number(tenderForm.cargoCharge || 0),
-        deductTransport: Boolean(cfg.transport?.deductFromFarmOwner),
+        deductTransport: false,
         pluckingCharge: Number(req.pluckerCharge || 0),
-        deductPlucking: Boolean(cfg.pluckingLabour?.deductFromFarmOwner),
+        deductPlucking: false,
         huskRemovalCharge: 0,
         deductHuskRemoval: false,
-        makamaiCharge: makamaiAmt,
-        deductMakamai: Boolean(cfg.makamai?.deductFromFarmOwner),
+        makamaiCharge: 0,
+        deductMakamai: false,
         otherCharge: 0,
         deductOther: false,
       };
@@ -340,8 +381,27 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
         makamai: makamaiAmt,
         otherCharges: 0,
         totalCost: grossAmount,
-        status: 'In Inventory',
+        status: 'Published',
       });
+      const existingTenderCat = db.catalogue.find(
+        (c) => (c.coconutType || '').toLowerCase() === 'tender coconut' && (c.grade || '').toLowerCase() === 'tender'
+      );
+      if (!existingTenderCat) {
+        createItem(STORAGE_KEYS.CATALOGUE, {
+          id: generateSequentialCode('CAT', db.catalogue),
+          name: 'Fresh Green Tender Coconut',
+          coconutType: 'Tender Coconut',
+          grade: 'Tender',
+          unit: 'Number',
+          sellingPrice: Math.round(Number(tenderForm.actualPrice || 26) * 1.2),
+          gstPercent: 0,
+          published: true,
+          description: 'Fresh Tender Coconut from procurement',
+          imageBg: 'bg-emerald-100',
+        });
+      } else if (!existingTenderCat.published) {
+        editItem(STORAGE_KEYS.CATALOGUE, existingTenderCat.id, { published: true });
+      }
       editItem(STORAGE_KEYS.HARVEST_REQUESTS, req.id, {
         status: 'Billed',
         tenderDeal: { ...req.tenderDeal, receivedQty, diffQty, diffReason: tenderForm.diffReason },
@@ -699,7 +759,9 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
             <div className="flex justify-end">
               <div className="w-64 space-y-1 text-right">
                 <p>Gross Amount: <span className="font-semibold">{formatCurrency(viewBill.grossAmount)}</span></p>
-                <p className="text-red-600">Less Deductions: <span className="font-semibold">-{formatCurrency(viewBill.totalDeductions)}</span></p>
+                {Number(viewBill.totalDeductions || 0) > 0 && (
+                  <p className="text-red-600">Less Deductions: <span className="font-semibold">-{formatCurrency(viewBill.totalDeductions)}</span></p>
+                )}
                 <p className="border-t border-slate-200 pt-1 text-sm font-bold text-[#176B45]">Net Payable: {formatCurrency(viewBill.netPayable)}</p>
               </div>
             </div>

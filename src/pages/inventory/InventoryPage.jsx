@@ -45,6 +45,33 @@ export default function InventoryPage({ mode = 'overview' }) {
     return true;
   });
 
+  const ensureCatalogueEntry = (itemType, grade, unit, costPerUnit, publishNow = true) => {
+    const existing = db.catalogue.find(
+      (c) =>
+        (c.coconutType || '').trim().toLowerCase() === (itemType || '').trim().toLowerCase() &&
+        (c.grade || '').trim().toLowerCase() === (grade || '').trim().toLowerCase()
+    );
+    if (existing) {
+      if (publishNow && !existing.published) {
+        editItem(STORAGE_KEYS.CATALOGUE, existing.id, { published: true });
+      }
+      return;
+    }
+    const defaultPrice = costPerUnit > 0 ? Math.round(costPerUnit * 1.15) : (itemType === 'Tender Coconut' ? 34 : itemType === 'Kopparai' ? 115 : itemType === 'Husk' ? 4 : 40);
+    createItem(STORAGE_KEYS.CATALOGUE, {
+      id: generateSequentialCode('CAT', db.catalogue),
+      name: `${itemType} - ${grade}`,
+      coconutType: itemType,
+      grade,
+      unit: unit || 'KG',
+      sellingPrice: defaultPrice,
+      gstPercent: 0,
+      published: publishNow,
+      description: `Fresh ${itemType} (${grade}) ready for Buyer Portal order`,
+      imageBg: 'bg-emerald-100',
+    });
+  };
+
   const handleAddManualStock = (e) => {
     e.preventDefault();
     const qty = Number(addForm.receivedQty || 0);
@@ -70,7 +97,7 @@ export default function InventoryPage({ mode = 'overview' }) {
       makamai: 0,
       otherCharges: 0,
       totalCost: cost,
-      status: 'In Inventory',
+      status: 'Published',
     });
     createItem(STORAGE_KEYS.STOCK_MOVEMENTS, {
       id: generateSequentialCode('MOV', db.stockMovements),
@@ -81,7 +108,8 @@ export default function InventoryPage({ mode = 'overview' }) {
       date: addForm.purchaseDate,
       notes: 'Manual inventory addition',
     });
-    toast.success(`Stock lot ${id} added to inventory.`);
+    ensureCatalogueEntry(addForm.item, addForm.grade, addForm.unit, cost / qty, true);
+    toast.success(`Stock lot ${id} added & synced to Buyer Portal catalogue.`);
     setAddModal(false);
   };
 
@@ -137,6 +165,9 @@ export default function InventoryPage({ mode = 'overview' }) {
           onClick={() => {
             const next = r.status === 'Published' ? 'In Inventory' : 'Published';
             editItem(STORAGE_KEYS.INVENTORY, r.id, { status: next });
+            if (next === 'Published') {
+              ensureCatalogueEntry(r.item, r.grade, r.unit, Number(r.totalCost || 0) / Math.max(1, Number(r.receivedQty || 1)), true);
+            }
             toast.success(`${r.id} status updated to ${next}.`);
           }}
           title="Click to toggle Published / In Inventory"
@@ -199,6 +230,9 @@ export default function InventoryPage({ mode = 'overview' }) {
           onClick={() => {
             const next = r.status === 'Published' ? 'In Inventory' : 'Published';
             editItem(STORAGE_KEYS.INVENTORY, r.id, { status: next });
+            if (next === 'Published') {
+              ensureCatalogueEntry(r.item, r.grade, r.unit, Number(r.totalCost || 0) / Math.max(1, Number(r.receivedQty || 1)), true);
+            }
             toast.success(`${r.id} status updated to ${next}.`);
           }}
           title="Click to toggle Published / In Inventory"
