@@ -272,9 +272,8 @@ export default function FarmOwnersPage({ embedded = false }) {
         {viewing && viewedLedger && (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F5F8F5] p-4">
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 flex-1 text-xs">
+              <div className="grid grid-cols-3 gap-4 flex-1 text-xs">
                 <div><span className="text-[#64748B]">Total Gross</span><p className="font-bold text-sm">{formatCurrency(viewedLedger.totalGross)}</p></div>
-                <div><span className="text-[#64748B]">Deductions</span><p className="font-bold text-sm">{formatCurrency(viewedLedger.totalDeductions)}</p></div>
                 <div><span className="text-[#64748B]">Paid</span><p className="font-bold text-sm text-[#176B45]">{formatCurrency(viewedLedger.totalPaid)}</p></div>
                 <div><span className="text-[#64748B]">Payable Balance</span><p className="font-bold text-sm text-amber-700">{formatCurrency(viewedLedger.outstanding)}</p></div>
               </div>

@@ -82,7 +82,6 @@ export default function LedgersPage({ initialTab = 'supplier' }) {
             { key: 'name', label: 'Farm Owner', render: (r) => r.farmer.name },
             { key: 'bills', label: 'Bills', align: 'right', render: (r) => r.bills.length },
             { key: 'totalGross', label: 'Total Purchases', align: 'right', render: (r) => formatCurrency(r.totalGross) },
-            { key: 'totalDeductions', label: 'Deductions', align: 'right', render: (r) => formatCurrency(r.totalDeductions) },
             { key: 'totalPaid', label: 'Paid', align: 'right', render: (r) => formatCurrency(r.totalPaid) },
             { key: 'outstanding', label: 'Payable Balance', align: 'right', render: (r) => <span className={r.outstanding > 0 ? 'font-bold text-amber-700' : 'text-emerald-700'}>{formatCurrency(r.outstanding)}</span> },
           ]}

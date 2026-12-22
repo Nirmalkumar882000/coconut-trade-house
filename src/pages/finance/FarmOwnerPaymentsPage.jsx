@@ -76,7 +76,6 @@ export default function FarmOwnerPaymentsPage() {
     { key: 'date', label: 'Bill Date', render: (r) => formatDate(r.date) },
     { key: 'farmerId', label: 'Farm Owner', render: (r) => getFarmer(r.farmerId)?.name },
     { key: 'grossAmount', label: 'Gross', align: 'right', render: (r) => formatCurrency(r.grossAmount) },
-    { key: 'totalDeductions', label: 'Deductions', align: 'right', render: (r) => formatCurrency(r.totalDeductions) },
     { key: 'netPayable', label: 'Net Payable', align: 'right', render: (r) => <span className="font-semibold">{formatCurrency(r.netPayable)}</span> },
     { key: 'amountPaid', label: 'Paid', align: 'right', render: (r) => formatCurrency(r.amountPaid || 0) },
     {

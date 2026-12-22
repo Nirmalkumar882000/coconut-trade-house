@@ -98,10 +98,9 @@ export default function ReportsPage({ initialTab = 'pnl' }) {
       )}
 
       {tab === 'procurement' && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard title="Total Purchase Bills" value={formatNumber(db.purchaseBills.length)} />
           <StatCard title="Gross Purchases" value={formatCurrency(db.purchaseBills.reduce((s, b) => s + Number(b.grossAmount || 0), 0))} />
-          <StatCard title="Total Deductions" value={formatCurrency(db.purchaseBills.reduce((s, b) => s + Number(b.totalDeductions || 0), 0))} />
         </div>
       )}
 

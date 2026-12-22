@@ -102,19 +102,17 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
       ripeForm.hasKopparai ? { weightKg: ripeForm.kopparaiWeight, pricePerKg: ripeForm.kopparaiPrice } : null
     );
 
-    const cfg = db.settings?.chargeConfig || {};
-    const makamaiAmt = Math.round((totals.grossAmount * Number(cfg.makamai?.defaultPercent || 1.5)) / 100);
     const charges = {
       transportCharge: Number(ripeForm.transportCharge || 0),
-      deductTransport: Boolean(cfg.transport?.deductFromFarmOwner),
+      deductTransport: false,
       pluckingCharge: Number(req.pluckerCharge || 0),
-      deductPlucking: Boolean(cfg.pluckingLabour?.deductFromFarmOwner),
+      deductPlucking: false,
       huskRemovalCharge: Number(req.huskRemovalCharge || 0),
-      deductHuskRemoval: Boolean(cfg.huskRemovalLabour?.deductFromFarmOwner),
-      makamaiCharge: makamaiAmt,
-      deductMakamai: Boolean(cfg.makamai?.deductFromFarmOwner),
+      deductHuskRemoval: false,
+      makamaiCharge: 0,
+      deductMakamai: false,
       otherCharge: 0,
-      deductOther: Boolean(cfg.otherCharges?.deductFromFarmOwner),
+      deductOther: false,
     };
 
     const payableCalc = calcFarmOwnerNetPayable(totals.grossAmount, charges);
@@ -418,7 +416,6 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
     { key: 'farmerId', label: 'Farm Owner', render: (r) => getFarmer(r.farmerId)?.name },
     { key: 'coconutType', label: 'Type' },
     { key: 'grossAmount', label: 'Gross', align: 'right', render: (r) => formatCurrency(r.grossAmount) },
-    { key: 'totalDeductions', label: 'Deductions', align: 'right', render: (r) => formatCurrency(r.totalDeductions) },
     { key: 'netPayable', label: 'Net Payable', align: 'right', render: (r) => <span className="font-semibold">{formatCurrency(r.netPayable)}</span> },
     { key: 'paymentStatus', label: 'Payment', render: (r) => <StatusBadge status={r.paymentStatus} /> },
     {
@@ -704,7 +701,7 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
             <>
               <button
                 onClick={() => {
-                  const summary = `Purchase Bill ${viewBill.id} | Farmer: ${getFarmer(viewBill.farmerId)?.name} | Gross: ${formatCurrency(viewBill.grossAmount)} | Deductions: ${formatCurrency(viewBill.totalDeductions)} | Net Payable: ${formatCurrency(viewBill.netPayable)}`;
+                  const summary = `Purchase Bill ${viewBill.id} | Farmer: ${getFarmer(viewBill.farmerId)?.name} | Gross: ${formatCurrency(viewBill.grossAmount)} | Net Payable: ${formatCurrency(viewBill.netPayable)}`;
                   navigator.clipboard?.writeText(summary);
                   toast.success('Bill summary copied to clipboard.');
                 }}
@@ -759,9 +756,6 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
             <div className="flex justify-end">
               <div className="w-64 space-y-1 text-right">
                 <p>Gross Amount: <span className="font-semibold">{formatCurrency(viewBill.grossAmount)}</span></p>
-                {Number(viewBill.totalDeductions || 0) > 0 && (
-                  <p className="text-red-600">Less Deductions: <span className="font-semibold">-{formatCurrency(viewBill.totalDeductions)}</span></p>
-                )}
                 <p className="border-t border-slate-200 pt-1 text-sm font-bold text-[#176B45]">Net Payable: {formatCurrency(viewBill.netPayable)}</p>
               </div>
             </div>
