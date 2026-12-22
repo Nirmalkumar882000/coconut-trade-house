@@ -190,7 +190,7 @@ export function createSeedData() {
       kopparai: { weightKg: 0, pricePerKg: 0, amount: 0 },
       huskQty: 4250, grossAmount: 71670,
       charges: { transportCharge: 1200, deductTransport: false, pluckingCharge: 1200, deductPlucking: true, huskRemovalCharge: 2200, deductHuskRemoval: true, makamaiCharge: 1075, deductMakamai: true, otherCharge: 300, deductOther: false },
-      totalDeductions: 4475, netPayable: 67195, amountPaid: 67195, paymentStatus: 'Farm Owner Paid', farmerAccepted: true,
+      totalDeductions: 0, netPayable: 71670, amountPaid: 71670, paymentStatus: 'Farm Owner Paid', farmerAccepted: true,
     },
     {
       id: 'PB-0002', harvestRequestId: 'HR-0002', farmerId: 'FRM-0002', farmId: 'FM-0003', date: d(18), coconutType: 'Ripe Coconut',
@@ -202,7 +202,7 @@ export function createSeedData() {
       kopparai: { weightKg: 0, pricePerKg: 0, amount: 0 },
       huskQty: 3580, grossAmount: 60120,
       charges: { transportCharge: 850, deductTransport: false, pluckingCharge: 1100, deductPlucking: true, huskRemovalCharge: 1800, deductHuskRemoval: true, makamaiCharge: 902, deductMakamai: true, otherCharge: 0, deductOther: false },
-      totalDeductions: 3802, netPayable: 56318, amountPaid: 56318, paymentStatus: 'Farm Owner Paid', farmerAccepted: true,
+      totalDeductions: 0, netPayable: 60120, amountPaid: 60120, paymentStatus: 'Farm Owner Paid', farmerAccepted: true,
     },
     {
       id: 'PB-0003', harvestRequestId: 'HR-0003', farmerId: 'FRM-0004', farmId: 'FM-0005', date: d(16), coconutType: 'Tender Coconut',
@@ -210,7 +210,7 @@ export function createSeedData() {
       kopparai: { weightKg: 0, pricePerKg: 0, amount: 0 },
       huskQty: 0, grossAmount: 77480,
       charges: { transportCharge: 1400, deductTransport: false, pluckingCharge: 1300, deductPlucking: true, huskRemovalCharge: 0, deductHuskRemoval: false, makamaiCharge: 1162, deductMakamai: true, otherCharge: 0, deductOther: false },
-      totalDeductions: 2462, netPayable: 75018, amountPaid: 75018, paymentStatus: 'Farm Owner Paid', farmerAccepted: true,
+      totalDeductions: 0, netPayable: 77480, amountPaid: 77480, paymentStatus: 'Farm Owner Paid', farmerAccepted: true,
     },
     {
       id: 'PB-0004', harvestRequestId: 'HR-0004', farmerId: 'FRM-0005', farmId: 'FM-0007', date: d(14), coconutType: 'Ripe Coconut',
@@ -222,7 +222,7 @@ export function createSeedData() {
       kopparai: { weightKg: 0, pricePerKg: 0, amount: 0 },
       huskQty: 5100, grossAmount: 92850,
       charges: { transportCharge: 1200, deductTransport: false, pluckingCharge: 1200, deductPlucking: true, huskRemovalCharge: 2400, deductHuskRemoval: true, makamaiCharge: 1393, deductMakamai: true, otherCharge: 250, deductOther: false },
-      totalDeductions: 4993, netPayable: 87857, amountPaid: 50000, paymentStatus: 'Farm Owner Part Paid', farmerAccepted: true,
+      totalDeductions: 0, netPayable: 92850, amountPaid: 50000, paymentStatus: 'Farm Owner Part Paid', farmerAccepted: true,
     },
     {
       id: 'PB-0005', harvestRequestId: 'HR-0005', farmerId: 'FRM-0006', farmId: 'FM-0009', date: d(12), coconutType: 'Ripe Coconut',
@@ -234,7 +234,7 @@ export function createSeedData() {
       kopparai: { weightKg: 450, pricePerKg: 98, amount: 44100 },
       huskQty: 3850, grossAmount: 109350,
       charges: { transportCharge: 1500, deductTransport: false, pluckingCharge: 1100, deductPlucking: true, huskRemovalCharge: 2100, deductHuskRemoval: true, makamaiCharge: 1640, deductMakamai: true, otherCharge: 0, deductOther: false },
-      totalDeductions: 4840, netPayable: 104510, amountPaid: 60000, paymentStatus: 'Farm Owner Part Paid', farmerAccepted: true,
+      totalDeductions: 0, netPayable: 109350, amountPaid: 60000, paymentStatus: 'Farm Owner Part Paid', farmerAccepted: true,
     },
     {
       id: 'PB-0006', harvestRequestId: 'HR-0006', farmerId: 'FRM-0007', farmId: 'FM-0010', date: d(10), coconutType: 'Tender Coconut',
@@ -242,7 +242,7 @@ export function createSeedData() {
       kopparai: { weightKg: 0, pricePerKg: 0, amount: 0 },
       huskQty: 0, grossAmount: 62500,
       charges: { transportCharge: 1100, deductTransport: false, pluckingCharge: 1150, deductPlucking: true, huskRemovalCharge: 0, deductHuskRemoval: false, makamaiCharge: 938, deductMakamai: true, otherCharge: 0, deductOther: false },
-      totalDeductions: 2088, netPayable: 60412, amountPaid: 60412, paymentStatus: 'Farm Owner Paid', farmerAccepted: true,
+      totalDeductions: 0, netPayable: 62500, amountPaid: 62500, paymentStatus: 'Farm Owner Paid', farmerAccepted: true,
     },
     {
       id: 'PB-0007', harvestRequestId: 'HR-0007', farmerId: 'FRM-0008', farmId: 'FM-0012', date: d(8), coconutType: 'Ripe Coconut',
@@ -254,7 +254,7 @@ export function createSeedData() {
       kopparai: { weightKg: 0, pricePerKg: 0, amount: 0 },
       huskQty: 4620, grossAmount: 80160,
       charges: { transportCharge: 1500, deductTransport: false, pluckingCharge: 1250, deductPlucking: true, huskRemovalCharge: 1950, deductHuskRemoval: true, makamaiCharge: 1202, deductMakamai: true, otherCharge: 200, deductOther: false },
-      totalDeductions: 4402, netPayable: 75758, amountPaid: 0, paymentStatus: 'Farm Owner Payable', farmerAccepted: true,
+      totalDeductions: 0, netPayable: 80160, amountPaid: 0, paymentStatus: 'Farm Owner Payable', farmerAccepted: true,
     },
     {
       id: 'PB-0008', harvestRequestId: 'HR-0008', farmerId: 'FRM-0003', farmId: 'FM-0004', date: d(6), coconutType: 'Ripe Coconut',
@@ -266,7 +266,7 @@ export function createSeedData() {
       kopparai: { weightKg: 0, pricePerKg: 0, amount: 0 },
       huskQty: 0, grossAmount: 46920,
       charges: { transportCharge: 850, deductTransport: false, pluckingCharge: 1200, deductPlucking: true, huskRemovalCharge: 2200, deductHuskRemoval: true, makamaiCharge: 704, deductMakamai: true, otherCharge: 0, deductOther: false },
-      totalDeductions: 4104, netPayable: 42816, amountPaid: 0, paymentStatus: 'Farm Owner Payable', farmerAccepted: true,
+      totalDeductions: 0, netPayable: 46920, amountPaid: 0, paymentStatus: 'Farm Owner Payable', farmerAccepted: true,
     },
     {
       id: 'PB-0009', harvestRequestId: 'HR-0009', farmerId: 'FRM-0010', farmId: 'FM-0014', date: d(4), coconutType: 'Tender Coconut',
@@ -274,7 +274,7 @@ export function createSeedData() {
       kopparai: { weightKg: 0, pricePerKg: 0, amount: 0 },
       huskQty: 0, grossAmount: 85860,
       charges: { transportCharge: 1600, deductTransport: false, pluckingCharge: 1300, deductPlucking: true, huskRemovalCharge: 0, deductHuskRemoval: false, makamaiCharge: 1288, deductMakamai: true, otherCharge: 0, deductOther: false },
-      totalDeductions: 2588, netPayable: 83272, amountPaid: 0, paymentStatus: 'Farm Owner Payable', farmerAccepted: true,
+      totalDeductions: 0, netPayable: 85860, amountPaid: 0, paymentStatus: 'Farm Owner Payable', farmerAccepted: true,
     },
     {
       id: 'PB-0010', harvestRequestId: 'HR-0010', farmerId: 'FRM-0009', farmId: 'FM-0013', date: d(2), coconutType: 'Ripe Coconut',
@@ -286,7 +286,7 @@ export function createSeedData() {
       kopparai: { weightKg: 220, pricePerKg: 100, amount: 22000 },
       huskQty: 3120, grossAmount: 76460,
       charges: { transportCharge: 1500, deductTransport: false, pluckingCharge: 1100, deductPlucking: true, huskRemovalCharge: 1950, deductHuskRemoval: true, makamaiCharge: 1147, deductMakamai: true, otherCharge: 0, deductOther: false },
-      totalDeductions: 4197, netPayable: 72263, amountPaid: 0, paymentStatus: 'Farm Owner Payable', farmerAccepted: true,
+      totalDeductions: 0, netPayable: 76460, amountPaid: 0, paymentStatus: 'Farm Owner Payable', farmerAccepted: true,
     },
   ];
 
@@ -394,12 +394,12 @@ export function createSeedData() {
   }));
 
   const supplierPayments = [
-    { id: 'SPAY-0001', farmerId: 'FRM-0001', billIds: ['PB-0001'], date: d(20), amount: 67195, mode: 'UPI', reference: 'UPI-452100981', notes: 'Full settlement PB-0001' },
-    { id: 'SPAY-0002', farmerId: 'FRM-0002', billIds: ['PB-0002'], date: d(17), amount: 56318, mode: 'Bank Transfer', reference: 'NEFT-8821901', notes: 'Full settlement PB-0002' },
-    { id: 'SPAY-0003', farmerId: 'FRM-0004', billIds: ['PB-0003'], date: d(15), amount: 75018, mode: 'Bank Transfer', reference: 'IMPS-330129', notes: 'Tender coconut payout' },
+    { id: 'SPAY-0001', farmerId: 'FRM-0001', billIds: ['PB-0001'], date: d(20), amount: 71670, mode: 'UPI', reference: 'UPI-452100981', notes: 'Full settlement PB-0001' },
+    { id: 'SPAY-0002', farmerId: 'FRM-0002', billIds: ['PB-0002'], date: d(17), amount: 60120, mode: 'Bank Transfer', reference: 'NEFT-8821901', notes: 'Full settlement PB-0002' },
+    { id: 'SPAY-0003', farmerId: 'FRM-0004', billIds: ['PB-0003'], date: d(15), amount: 77480, mode: 'Bank Transfer', reference: 'IMPS-330129', notes: 'Tender coconut payout' },
     { id: 'SPAY-0004', farmerId: 'FRM-0005', billIds: ['PB-0004'], date: d(12), amount: 50000, mode: 'UPI', reference: 'UPI-774512003', notes: 'Part payment PB-0004' },
     { id: 'SPAY-0005', farmerId: 'FRM-0006', billIds: ['PB-0005'], date: d(10), amount: 60000, mode: 'Cash', reference: 'CASH-ACK-05', notes: 'Cash paid with farmer acknowledgement' },
-    { id: 'SPAY-0006', farmerId: 'FRM-0007', billIds: ['PB-0006'], date: d(9), amount: 60412, mode: 'UPI', reference: 'UPI-990123456', notes: 'Full settlement PB-0006' },
+    { id: 'SPAY-0006', farmerId: 'FRM-0007', billIds: ['PB-0006'], date: d(9), amount: 62500, mode: 'UPI', reference: 'UPI-990123456', notes: 'Full settlement PB-0006' },
   ];
 
   const buyerPayments = [
@@ -444,7 +444,7 @@ export function createSeedData() {
   const messageHistory = [
     { id: 'MSG-0001', date: dtISO(2), channel: 'WhatsApp', recipientType: 'Plucker', recipientId: 'WRK-0001', recipientName: 'Muthukumar S.', content: 'Day Plan: Sethumadai River Plot (Kandasamy Gounder, 4P8-A11-2209) - 2600 nuts', status: 'Prepared / Logged' },
     { id: 'MSG-0002', date: dtISO(1), channel: 'WhatsApp', recipientType: 'Buyer', recipientId: 'BYR-0001', recipientName: 'Coimbatore Central Coconut Market', content: 'Hello Raghavan Nair, Today available coconut stock: Pollachi Ripe Coconut - Grade A (460 KG @ Rs.42/KG).', status: 'Prepared / Logged' },
-    { id: 'MSG-0003', date: dtISO(1), channel: 'SMS', recipientType: 'Farm Owner', recipientId: 'FRM-0003', recipientName: 'Palanisamy M.', content: 'Purchase Bill PB-0008 generated for Rs.46,920 (Net Payable Rs.42,816).', status: 'Prepared / Logged' },
+    { id: 'MSG-0003', date: dtISO(1), channel: 'SMS', recipientType: 'Farm Owner', recipientId: 'FRM-0003', recipientName: 'Palanisamy M.', content: 'Purchase Bill PB-0008 generated for Rs.46,920 (Net Payable Rs.46,920).', status: 'Prepared / Logged' },
   ];
 
   return {
