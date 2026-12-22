@@ -44,6 +44,25 @@ export function AppProvider({ children }) {
   });
 
   function loadAllFromStorage() {
+    const rawBills = getCollection(STORAGE_KEYS.PURCHASE_BILLS);
+    let billsChanged = false;
+    const purchaseBills = rawBills.map((b) => {
+      const gross = Number(b.grossAmount || 0);
+      if (Number(b.totalDeductions || 0) !== 0 || Number(b.netPayable || 0) !== gross) {
+        billsChanged = true;
+        return {
+          ...b,
+          totalDeductions: 0,
+          netPayable: gross,
+          amountPaid: b.paymentStatus === 'Farm Owner Paid' ? gross : Number(b.amountPaid || 0),
+        };
+      }
+      return b;
+    });
+    if (billsChanged) {
+      saveCollection(STORAGE_KEYS.PURCHASE_BILLS, purchaseBills);
+    }
+
     return {
       traderProfile: safeGet(STORAGE_KEYS.TRADER_PROFILE, {}),
       settings: safeGet(STORAGE_KEYS.SETTINGS, {}),
@@ -55,7 +74,7 @@ export function AppProvider({ children }) {
       harvestRequests: getCollection(STORAGE_KEYS.HARVEST_REQUESTS),
       harvestPlans: getCollection(STORAGE_KEYS.HARVEST_PLANS),
       collections: getCollection(STORAGE_KEYS.COLLECTIONS),
-      purchaseBills: getCollection(STORAGE_KEYS.PURCHASE_BILLS),
+      purchaseBills,
       inventory: getCollection(STORAGE_KEYS.INVENTORY),
       stockMovements: getCollection(STORAGE_KEYS.STOCK_MOVEMENTS),
       reservations: getCollection(STORAGE_KEYS.RESERVATIONS),
