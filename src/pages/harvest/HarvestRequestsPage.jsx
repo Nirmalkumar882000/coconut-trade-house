@@ -62,7 +62,7 @@ export default function HarvestRequestsPage({ defaultTab = 'all', embedded = fal
     requestedHarvestDate: todayDate(),
     expectedQty: 2500,
     expectedTrees: 200,
-    coconutType: '',
+    coconutType: 'Ripe Coconut',
     source: 'Phone',
     notes: '',
   };
@@ -79,8 +79,10 @@ export default function HarvestRequestsPage({ defaultTab = 'all', embedded = fal
   const openCreateModal = () => {
     setEditingReq(null);
     const firstFarmer = db.farmOwners[0]?.id || '';
-    const firstFarm = db.farms.find((f) => f.ownerId === firstFarmer)?.id || '';
-    setReqForm({ ...emptyReqForm, farmerId: firstFarmer, farmId: firstFarm });
+    const firstFarmObj = db.farms.find((f) => f.ownerId === firstFarmer);
+    const firstFarm = firstFarmObj?.id || '';
+    const defaultType = firstFarmObj?.coconutType === 'Tender Coconut' ? 'Tender Coconut' : 'Ripe Coconut';
+    setReqForm({ ...emptyReqForm, farmerId: firstFarmer, farmId: firstFarm, coconutType: defaultType });
     setFormModal(true);
   };
 
@@ -92,7 +94,7 @@ export default function HarvestRequestsPage({ defaultTab = 'all', embedded = fal
       requestedHarvestDate: req.requestedHarvestDate || todayDate(),
       expectedQty: req.expectedQty || 0,
       expectedTrees: req.expectedTrees || 0,
-      coconutType: req.coconutType || '',
+      coconutType: req.coconutType || getFarm(req.farmId)?.coconutType || 'Ripe Coconut',
       source: req.source || 'Phone',
       notes: req.notes || '',
     });
@@ -132,7 +134,11 @@ export default function HarvestRequestsPage({ defaultTab = 'all', embedded = fal
   const openAction = (type, req) => {
     setActionModal({ type, req });
     if (type === 'accept') {
-      setStepForm({ decision: 'Accept', coconutType: getFarm(req.farmId)?.coconutType || 'Ripe Coconut', rejectionReason: '' });
+      setStepForm({
+        decision: 'Accept',
+        coconutType: req.coconutType || getFarm(req.farmId)?.coconutType || 'Ripe Coconut',
+        rejectionReason: '',
+      });
     } else if (type === 'plucker') {
       const defPlucker = activePluckers[0];
       setStepForm({
@@ -488,6 +494,18 @@ export default function HarvestRequestsPage({ defaultTab = 'all', embedded = fal
           <div>
             <label className="mb-1 block text-xs font-medium text-[#64748B]">Expected Trees</label>
             <input type="number" value={reqForm.expectedTrees} onChange={(e) => setReqForm({ ...reqForm, expectedTrees: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-medium text-[#64748B]">Coconut Type *</label>
+            <select
+              required
+              value={reqForm.coconutType || 'Ripe Coconut'}
+              onChange={(e) => setReqForm({ ...reqForm, coconutType: e.target.value })}
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            >
+              <option value="Ripe Coconut">Ripe Coconut</option>
+              <option value="Tender Coconut">Tender Coconut</option>
+            </select>
           </div>
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-medium text-[#64748B]">Notes</label>
