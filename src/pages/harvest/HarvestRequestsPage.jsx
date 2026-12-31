@@ -602,11 +602,14 @@ export default function HarvestRequestsPage({ defaultTab = 'all', embedded = fal
                 </div>
                 {stepForm.decision === 'Accept' ? (
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Select Coconut Type (Mandatory) *</label>
-                    <select value={stepForm.coconutType} onChange={(e) => setStepForm({ ...stepForm, coconutType: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                      <option>Ripe Coconut</option>
-                      <option>Tender Coconut</option>
-                    </select>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Coconut Type (Auto-filled from Request)</label>
+                    <input
+                      type="text"
+                      readOnly
+                      disabled
+                      value={stepForm.coconutType}
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700 cursor-not-allowed"
+                    />
                   </div>
                 ) : (
                   <div>
