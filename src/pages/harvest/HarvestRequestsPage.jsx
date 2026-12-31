@@ -153,11 +153,19 @@ export default function HarvestRequestsPage({ defaultTab = 'all', embedded = fal
         confirmedQty: req.expectedQty || 0,
       });
     } else if (type === 'pluckDone') {
+      const start = req.pluckStartDate || req.plannedDate || req.confirmedDate || todayDate();
+      const end = req.pluckEndDate || req.confirmedDate || todayDate();
+      const workersCount = req.pluckWorkersCount || 2;
+      const charge = req.pluckerCharge || 1200;
       setStepForm({
-        actualHarvestDate: req.confirmedDate || todayDate(),
+        actualHarvestDate: end,
+        pluckStartDate: start,
+        pluckEndDate: end,
+        pluckWorkersCount: workersCount,
+        pluckWorkerSalaryTotal: req.pluckWorkerSalaryTotal || charge,
         harvestedQty: req.confirmedQty || req.expectedQty || 0,
         treesPlucked: req.expectedTrees || 0,
-        pluckerCharge: req.pluckerCharge || 1200,
+        pluckerCharge: charge,
         coconutType: req.coconutType || 'Ripe Coconut',
         notes: '',
       });
@@ -208,8 +216,15 @@ export default function HarvestRequestsPage({ defaultTab = 'all', embedded = fal
         toast.success(`Harvest confirmed for ${req.id}.`);
       }
     } else if (type === 'pluckDone') {
+      if (stepForm.pluckStartDate && stepForm.pluckEndDate && stepForm.pluckEndDate < stepForm.pluckStartDate) {
+        return toast.error('Plucking End Date cannot be earlier than Start Date.');
+      }
       editItem(STORAGE_KEYS.HARVEST_REQUESTS, req.id, {
-        actualHarvestDate: stepForm.actualHarvestDate,
+        actualHarvestDate: stepForm.actualHarvestDate || stepForm.pluckEndDate,
+        pluckStartDate: stepForm.pluckStartDate,
+        pluckEndDate: stepForm.pluckEndDate,
+        pluckWorkersCount: Number(stepForm.pluckWorkersCount || 1),
+        pluckWorkerSalaryTotal: Number(stepForm.pluckWorkerSalaryTotal || 0),
         harvestedQty: Number(stepForm.harvestedQty || 0),
         treesPlucked: Number(stepForm.treesPlucked || 0),
         pluckerCharge: Number(stepForm.pluckerCharge || 0),
@@ -548,6 +563,20 @@ export default function HarvestRequestsPage({ defaultTab = 'all', embedded = fal
                 <div><span className="text-[#64748B]">Expected / Actual Qty</span><p className="font-semibold">{formatNumber(viewReq.harvestedQty || viewReq.expectedQty)} nuts</p></div>
                 <div><span className="text-[#64748B]">Plucker (CCP)</span><p className="font-semibold">{plucker?.name || '-'} ({formatCurrency(viewReq.pluckerCharge || 0)})</p></div>
                 <div><span className="text-[#64748B]">Husk Remover (CCH)</span><p className="font-semibold">{cch?.name || '-'} ({formatCurrency(viewReq.huskRemovalCharge || 0)})</p></div>
+                {viewReq.pluckStartDate && (
+                  <>
+                    <div><span className="text-[#64748B]">Plucking Duration</span><p className="font-semibold">{formatDate(viewReq.pluckStartDate)} – {formatDate(viewReq.pluckEndDate)}</p></div>
+                    <div><span className="text-[#64748B]">Plucking Workers</span><p className="font-semibold">{formatNumber(viewReq.pluckWorkersCount || 1)} worker(s)</p></div>
+                    <div><span className="text-[#64748B]">Plucking Salary</span><p className="font-semibold text-[#176B45]">{formatCurrency(viewReq.pluckWorkerSalaryTotal || 0)}</p></div>
+                  </>
+                )}
+                {viewReq.huskStartDate && (
+                  <>
+                    <div><span className="text-[#64748B]">Husk Duration</span><p className="font-semibold">{formatDate(viewReq.huskStartDate)} – {formatDate(viewReq.huskEndDate)}</p></div>
+                    <div><span className="text-[#64748B]">Husk Workers</span><p className="font-semibold">{formatNumber(viewReq.labourCount || 1)} worker(s)</p></div>
+                    <div><span className="text-[#64748B]">Husk Worker Salary</span><p className="font-semibold text-[#176B45]">{formatCurrency(viewReq.huskWorkerSalaryTotal || 0)}</p></div>
+                  </>
+                )}
               </div>
 
               <div>
@@ -678,6 +707,22 @@ export default function HarvestRequestsPage({ defaultTab = 'all', embedded = fal
             {actionModal.type === 'pluckDone' && (
               <>
                 <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Plucking Start Date *</label>
+                    <input type="date" required value={stepForm.pluckStartDate} onChange={(e) => setStepForm({ ...stepForm, pluckStartDate: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Plucking End Date *</label>
+                    <input type="date" required value={stepForm.pluckEndDate} onChange={(e) => setStepForm({ ...stepForm, pluckEndDate: e.target.value, actualHarvestDate: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">No. of Workers Involved *</label>
+                    <input type="number" min="1" required value={stepForm.pluckWorkersCount} onChange={(e) => setStepForm({ ...stepForm, pluckWorkersCount: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Total Worker Salary (₹) *</label>
+                    <input type="number" min="0" required value={stepForm.pluckWorkerSalaryTotal} onChange={(e) => setStepForm({ ...stepForm, pluckWorkerSalaryTotal: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-[#64748B]">Actual Harvest Date</label>
                     <input type="date" value={stepForm.actualHarvestDate} onChange={(e) => setStepForm({ ...stepForm, actualHarvestDate: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />

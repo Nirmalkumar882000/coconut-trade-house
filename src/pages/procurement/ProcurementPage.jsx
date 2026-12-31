@@ -274,9 +274,11 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
   const openTenderAction = (mode, req) => {
     setTenderModal({ mode, req });
     if (mode === 'deal') {
+      const defQty = req.harvestedQty || req.expectedQty || 0;
       setTenderForm({
-        agreedQty: req.harvestedQty || req.expectedQty || 0,
-        pricePerNut: db.settings?.tenderDefaultRatePerNut || 26,
+        agreedQty: defQty,
+        agreedWeightKg: defQty,
+        pricePerKg: db.settings?.tenderDefaultRatePerKg || 26,
         cargoBookingNo: `VCG-${Math.floor(1000 + Math.random() * 9000)}`,
         cargoDetails: 'Velaan Cargo Express',
         bookingDate: todayDate(),
@@ -285,10 +287,13 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
       });
     } else {
       const deal = req.tenderDeal || {};
+      const defWeight = deal.agreedWeightKg || deal.agreedQty || req.harvestedQty || 0;
       setTenderForm({
         agreedQty: deal.agreedQty || req.harvestedQty || 0,
+        agreedWeightKg: defWeight,
         receivedQty: deal.agreedQty || req.harvestedQty || 0,
-        pricePerNut: deal.pricePerNut || 26,
+        receivedWeightKg: defWeight,
+        pricePerKg: deal.pricePerKg || deal.pricePerNut || 26,
         cargoCharge: deal.cargoCharge || 1400,
         diffReason: '',
       });
@@ -300,29 +305,35 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
     const { mode, req } = tenderModal;
     if (mode === 'deal') {
       const agreedQty = Number(tenderForm.agreedQty || 0);
-      const pricePerNut = Number(tenderForm.pricePerNut || 0);
+      const agreedWeightKg = Number(tenderForm.agreedWeightKg || 0);
+      const pricePerKg = Number(tenderForm.pricePerKg || 0);
+      const cargoCharge = Number(tenderForm.cargoCharge || 0);
+      const goodsTotal = agreedWeightKg * pricePerKg;
       editItem(STORAGE_KEYS.HARVEST_REQUESTS, req.id, {
         status: 'Tender Cargo Booked',
         tenderDeal: {
           ...tenderForm,
           agreedQty,
-          pricePerNut,
-          totalAgreed: agreedQty * pricePerNut,
-          cargoCharge: Number(tenderForm.cargoCharge || 0),
+          agreedWeightKg,
+          pricePerKg,
+          totalAgreed: goodsTotal,
+          totalCargoPrice: goodsTotal + cargoCharge,
+          cargoCharge,
         },
       });
       toast.success(`Velaan Cargo booked (${tenderForm.cargoBookingNo}) for ${req.id}.`);
       setTenderModal(null);
     } else {
       const receivedQty = Number(tenderForm.receivedQty || 0);
-      const agreedQty = Number(tenderForm.agreedQty || 0);
-      const diffQty = receivedQty - agreedQty;
+      const receivedWeightKg = Number(tenderForm.receivedWeightKg || receivedQty);
+      const agreedWeightKg = Number(tenderForm.agreedWeightKg || tenderForm.agreedQty || 0);
+      const diffQty = receivedWeightKg - agreedWeightKg;
       if (diffQty !== 0 && !tenderForm.diffReason?.trim()) {
-        toast.error('Please enter a reason for the received quantity difference (F17).');
+        toast.error('Please enter a reason for the received weight/quantity difference (F17).');
         return;
       }
-      const pricePerNut = Number(tenderForm.pricePerNut || 0);
-      const grossAmount = receivedQty * pricePerNut;
+      const pricePerKg = Number(tenderForm.pricePerKg || 0);
+      const grossAmount = receivedWeightKg * pricePerKg;
       const cfg = db.settings?.chargeConfig || {};
       const makamaiAmt = Math.round((grossAmount * Number(cfg.makamai?.defaultPercent || 1.5)) / 100);
       const charges = {
@@ -347,7 +358,7 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
         farmId: req.farmId,
         date: todayDate(),
         coconutType: 'Tender Coconut',
-        gradeLines: [{ grade: 'Tender', count: receivedQty, weightKg: receivedQty, pricePerKg: pricePerNut, amount: grossAmount }],
+        gradeLines: [{ grade: 'Tender', count: receivedQty, weightKg: receivedWeightKg, pricePerKg, amount: grossAmount }],
         kopparai: { weightKg: 0, pricePerKg: 0, amount: 0 },
         huskQty: 0,
         grossAmount,
@@ -501,7 +512,10 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
                   <p className="font-semibold text-[#1E293B]">{getFarmer(req.farmerId)?.name}</p>
                   <p className="text-xs text-[#64748B]">{getFarm(req.farmId)?.farmName} • {formatNumber(req.harvestedQty)} nuts</p>
                   {req.tenderDeal?.cargoBookingNo && (
-                    <p className="mt-1 text-xs font-medium text-cyan-700">Cargo: {req.tenderDeal.cargoBookingNo} • ₹{req.tenderDeal.pricePerNut}/nut</p>
+                    <p className="mt-1 text-xs font-medium text-cyan-700">
+                      Cargo: {req.tenderDeal.cargoBookingNo} • ₹{req.tenderDeal.pricePerKg || req.tenderDeal.pricePerNut}/KG
+                      {req.tenderDeal.totalCargoPrice ? ` • Total ${formatCurrency(req.tenderDeal.totalCargoPrice)}` : ''}
+                    </p>
                   )}
                 </div>
                 {req.status === 'Plucked' ? (
@@ -510,7 +524,7 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
                   </button>
                 ) : (
                   <button onClick={() => openTenderAction('receive', req)} className="flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-700 px-4 py-2 text-xs font-semibold text-white">
-                    <PackagePlus className="h-4 w-4" /> Receive Tender & Generate Bill
+                    <PackagePlus className="h-4 w-4" /> Receive Cargo & Generate Bill
                   </button>
                 )}
               </div>
@@ -645,8 +659,12 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
                     <input type="number" required value={tenderForm.agreedQty} onChange={(e) => setTenderForm({ ...tenderForm, agreedQty: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Price Per Nut (₹)</label>
-                    <input type="number" required value={tenderForm.pricePerNut} onChange={(e) => setTenderForm({ ...tenderForm, pricePerNut: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Agreed Weight (KG) *</label>
+                    <input type="number" min="1" required value={tenderForm.agreedWeightKg} onChange={(e) => setTenderForm({ ...tenderForm, agreedWeightKg: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Price Per KG (₹) *</label>
+                    <input type="number" min="0" step="0.5" required value={tenderForm.pricePerKg} onChange={(e) => setTenderForm({ ...tenderForm, pricePerKg: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-[#64748B]">Cargo Booking No</label>
@@ -654,27 +672,49 @@ export default function ProcurementPage({ initialTab = 'ripe' }) {
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-[#64748B]">Cargo Charge (₹)</label>
-                    <input type="number" value={tenderForm.cargoCharge} onChange={(e) => setTenderForm({ ...tenderForm, cargoCharge: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                    <input type="number" min="0" value={tenderForm.cargoCharge} onChange={(e) => setTenderForm({ ...tenderForm, cargoCharge: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Cargo Details</label>
+                    <input value={tenderForm.cargoDetails} onChange={(e) => setTenderForm({ ...tenderForm, cargoDetails: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
                   </div>
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-[#64748B]">Cargo Details</label>
-                  <input value={tenderForm.cargoDetails} onChange={(e) => setTenderForm({ ...tenderForm, cargoDetails: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs space-y-1">
+                  <div className="flex justify-between text-slate-600">
+                    <span>Goods Value ({formatNumber(Number(tenderForm.agreedWeightKg || 0))} KG × {formatCurrency(Number(tenderForm.pricePerKg || 0))}/KG)</span>
+                    <span className="font-mono font-semibold text-slate-800">{formatCurrency(Number(tenderForm.agreedWeightKg || 0) * Number(tenderForm.pricePerKg || 0))}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600">
+                    <span>Cargo Charge</span>
+                    <span className="font-mono font-semibold text-slate-800">{formatCurrency(Number(tenderForm.cargoCharge || 0))}</span>
+                  </div>
+                  <div className="flex justify-between border-t border-emerald-200 pt-1.5 text-sm font-bold text-[#176B45]">
+                    <span>Total Cargo Price</span>
+                    <span className="font-mono">{formatCurrency(Number(tenderForm.agreedWeightKg || 0) * Number(tenderForm.pricePerKg || 0) + Number(tenderForm.cargoCharge || 0))}</span>
+                  </div>
                 </div>
               </>
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Agreed Qty</label>
-                    <input type="number" disabled value={tenderForm.agreedQty} className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Agreed Weight (KG)</label>
+                    <input type="number" disabled value={tenderForm.agreedWeightKg} className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Received Qty *</label>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Received Weight (KG) *</label>
+                    <input type="number" required value={tenderForm.receivedWeightKg} onChange={(e) => setTenderForm({ ...tenderForm, receivedWeightKg: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Received Qty (Nuts)</label>
                     <input type="number" required value={tenderForm.receivedQty} onChange={(e) => setTenderForm({ ...tenderForm, receivedQty: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
                   </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Price Per KG (₹)</label>
+                    <input type="number" step="0.5" required value={tenderForm.pricePerKg} onChange={(e) => setTenderForm({ ...tenderForm, pricePerKg: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
                 </div>
-                {Number(tenderForm.receivedQty) !== Number(tenderForm.agreedQty) && (
+                {Number(tenderForm.receivedWeightKg) !== Number(tenderForm.agreedWeightKg) && (
                   <div>
                     <label className="mb-1 block text-xs font-medium text-red-600">Difference Reason (Required) *</label>
                     <input required value={tenderForm.diffReason} onChange={(e) => setTenderForm({ ...tenderForm, diffReason: e.target.value })} placeholder="e.g. Damaged in transit" className="w-full rounded-lg border border-red-200 px-3 py-2 text-sm" />

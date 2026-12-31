@@ -38,10 +38,16 @@ export default function HuskRemovalPage() {
   };
 
   const openComplete = (req) => {
+    const start = req.huskStartDate || req.huskRemovalDate || todayDate();
+    const end = req.huskEndDate || todayDate();
+    const charge = req.huskRemovalCharge || 2000;
     setForm({
+      huskStartDate: start,
+      huskEndDate: end,
       completedQty: req.harvestedQty || req.expectedQty || 0,
       labourCount: req.labourCount || 4,
-      huskRemovalCharge: req.huskRemovalCharge || 2000,
+      huskWorkerSalaryTotal: req.huskWorkerSalaryTotal || charge,
+      huskRemovalCharge: charge,
       farmerConfirmed: req.farmerConfirmedHusk ? 'yes' : 'no',
       notes: '',
     });
@@ -61,10 +67,16 @@ export default function HuskRemovalPage() {
       });
       toast.success(`Husk remover assigned for ${req.id}.`);
     } else {
+      if (form.huskStartDate && form.huskEndDate && form.huskEndDate < form.huskStartDate) {
+        return toast.error('Husk Removal End Date cannot be earlier than Start Date.');
+      }
       const confirmed = form.farmerConfirmed === 'yes';
       editItem(STORAGE_KEYS.HARVEST_REQUESTS, req.id, {
+        huskStartDate: form.huskStartDate,
+        huskEndDate: form.huskEndDate,
         harvestedQty: Number(form.completedQty || 0),
         labourCount: Number(form.labourCount || 1),
+        huskWorkerSalaryTotal: Number(form.huskWorkerSalaryTotal || 0),
         huskRemovalCharge: Number(form.huskRemovalCharge || 0),
         farmerConfirmedHusk: confirmed,
         status: confirmed ? 'Ready for Collection' : 'Husk Removal Pending',
@@ -83,8 +95,16 @@ export default function HuskRemovalPage() {
     { key: 'farmerId', label: 'Farm Owner', render: (r) => getFarmerName(r.farmerId) },
     { key: 'harvestedQty', label: 'Plucked Qty', align: 'right', render: (r) => `${formatNumber(r.harvestedQty || r.expectedQty)} nuts` },
     { key: 'assignedCchId', label: 'CCH Team', render: (r) => getCchName(r.assignedCchId) },
-    { key: 'huskRemovalDate', label: 'Husk Date', render: (r) => formatDate(r.huskRemovalDate) },
-    { key: 'huskRemovalCharge', label: 'Charges', align: 'right', render: (r) => formatCurrency(r.huskRemovalCharge || 0) },
+    {
+      key: 'huskRemovalDate',
+      label: 'Duration',
+      render: (r) =>
+        r.huskStartDate
+          ? `${formatDate(r.huskStartDate)} – ${formatDate(r.huskEndDate)}`
+          : formatDate(r.huskRemovalDate),
+    },
+    { key: 'labourCount', label: 'Workers', align: 'right', render: (r) => `${formatNumber(r.labourCount || 0)}` },
+    { key: 'huskRemovalCharge', label: 'Total Salary / Charges', align: 'right', render: (r) => formatCurrency(r.huskWorkerSalaryTotal || r.huskRemovalCharge || 0) },
     { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
     {
       key: 'actions',
@@ -165,17 +185,29 @@ export default function HuskRemovalPage() {
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Husk Removal Start Date *</label>
+                    <input type="date" required value={form.huskStartDate} onChange={(e) => setForm({ ...form, huskStartDate: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Husk Removal End Date *</label>
+                    <input type="date" required value={form.huskEndDate} onChange={(e) => setForm({ ...form, huskEndDate: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">No. of Workers Involved *</label>
+                    <input type="number" min="1" required value={form.labourCount} onChange={(e) => setForm({ ...form, labourCount: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Total Worker Salary (₹) *</label>
+                    <input type="number" min="0" required value={form.huskWorkerSalaryTotal} onChange={(e) => setForm({ ...form, huskWorkerSalaryTotal: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                  </div>
+                  <div>
                     <label className="mb-1 block text-xs font-medium text-[#64748B]">Completed Quantity (Nuts)</label>
                     <input type="number" value={form.completedQty} onChange={(e) => setForm({ ...form, completedQty: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Labour Count</label>
-                    <input type="number" value={form.labourCount} onChange={(e) => setForm({ ...form, labourCount: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
+                    <label className="mb-1 block text-xs font-medium text-[#64748B]">Total Labour Charges (₹)</label>
+                    <input type="number" value={form.huskRemovalCharge} onChange={(e) => setForm({ ...form, huskRemovalCharge: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
                   </div>
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-[#64748B]">Total Labour Charges (₹)</label>
-                  <input type="number" value={form.huskRemovalCharge} onChange={(e) => setForm({ ...form, huskRemovalCharge: e.target.value })} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm" />
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-[#64748B]">Farm Owner Confirmed Completion? (Decision F12-4)</label>
